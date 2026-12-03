@@ -10,4 +10,4 @@ def reverse_automaton(a: Automaton) -> Automaton:
             res.add_transition(q, symbol, p)
     for final in a.accepting:
         res.add_transition(new_start, EPS, final)
-    return res
+    return res 
