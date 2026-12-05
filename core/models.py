@@ -4,13 +4,17 @@ from dataclasses import dataclass
 EPS = "ε"
 
 
+def fmt_symbols(symbols):
+    return " ".join(symbols) or EPS
+
+
 @dataclass(frozen=True)
 class Production:
     lhs: tuple[str, ...]
     rhs: tuple[str, ...]
 
     def __str__(self):
-        return f"{' '.join(self.lhs)} → {' '.join(self.rhs) or EPS}"
+        return f"{fmt_symbols(self.lhs)} → {fmt_symbols(self.rhs)}"
 
 
 @dataclass
