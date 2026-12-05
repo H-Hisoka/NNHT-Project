@@ -7,8 +7,6 @@ from core.models import Grammar, fmt_symbols
 
 
 def derive_all(g: Grammar, max_len: int) -> dict:
-    """Mọi w ∈ L(G) với |w| <= max_len -> dẫn xuất trái ngắn nhất (list các dạng câu).
-    Duyệt BFS trên dạng câu; mở rộng biến ngoài cùng bên trái."""
     start = (g.start,)
     parent, queue, found = {start: None}, deque([start]), {}
     cap = max_len + len(g.variables) + 3
@@ -37,19 +35,14 @@ def derive_all(g: Grammar, max_len: int) -> dict:
         result[w] = list(reversed(chain))
     return result
 
-
 def language_up_to(g: Grammar, max_len: int) -> list:
-    """Các chuỗi của L(G) sắp theo độ dài tăng dần rồi từ điển."""
     return sorted(derive_all(g, max_len), key=lambda s: (len(s), s))
 
-
 def sigma_star(alphabet, max_len: int):
-    """Σ* theo độ dài tăng dần, cùng độ dài thì từ điển. [Chap2: Σ* vô hạn đếm được]"""
     syms = sorted(alphabet)
     for n in range(max_len + 1):
         for tup in product(syms, repeat=n):
             yield "".join(tup)
-
 
 def format_derivation(forms: list) -> str:
     return " ⇒ ".join(forms)
