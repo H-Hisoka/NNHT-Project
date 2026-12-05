@@ -1,7 +1,9 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
 from conversion.automaton_utils import reverse_automaton
+from core.grammar_parser import classify
 from core.models import EPS, Automaton, Grammar
+from core.normalizer import normalize_right_linear, reverse_grammar
 
 class NotRegularGrammar(Exception):
     def __init__(self, reasons):
@@ -23,7 +25,7 @@ def right_linear_to_nfa(g: Grammar) -> tuple[Automaton, list]:
         final = "F"
         while final in g.variables:
             final += "'"
-        log.append(f"Bước 1: Thêm trạng thái kết {final} vì có luật dạng A → a")
+        log.append(f"Bước 1: thêm trạng thái kết {final} vì có luật dạng A → a")
     states = set(g.variables) | ({final} if final else set())
     nfa = Automaton(states, set(g.terminals), {}, g.start, set())
     log.append("Bước 1: mỗi biến thành một trạng thái: " + ", ".join(sorted(g.variables)))
@@ -45,3 +47,23 @@ def right_linear_to_nfa(g: Grammar) -> tuple[Automaton, list]:
             nfa.add_transition(A, rhs[0], rhs[1])
             log.append(f"Bước 3: {p} => {A} --{rhs[0]}--> {rhs[1]}")
     return nfa, log
+
+def grammar_to_nfa(g: Grammar) -> tuple[Automaton, ConversionInfo]:
+    kind, reasons = classify(g)
+    if kind == "not-regular":
+        raise NotRegularGrammar(reasons)
+    info = ConversionInfo(kind)
+    if kind in ("right-linear", "both"):
+        norm, log = normalize_right_linear(g)
+        nfa, log2 = right_linear_to_nfa(norm)
+        info.normalized, info.log = norm, log + log2
+        return nfa, info
+    gr = reverse_grammar(g)
+    norm, log = normalize_right_linear(gr)
+    nfa_r, log2 = right_linear_to_nfa(norm)
+    info.normalized = norm
+    info.log = (["Tuyến tính trái: đảo vế phải để được văn phạm tuyến tính phải sinh L^R, "
+                 "chuyển sang NFA rồi đảo NFA"] + log + log2)
+    nfa = reverse_automaton(nfa_r)
+    nfa.alphabet = set(g.terminals)
+    return nfa, info
