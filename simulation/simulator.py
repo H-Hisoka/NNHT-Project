@@ -12,15 +12,12 @@ class SimResult:
     steps: list          # (số ký tự đã đọc, đã đọc, còn lại, tập trạng thái)
     path: list | None    # một đường đi chấp nhận: [(p, nhãn, q), ...]
 
-
 def validate_input(aut: Automaton, w: str) -> None:
     bad = sorted({c for c in w if c not in aut.alphabet})
     if bad:
         raise ValueError(f"Chuỗi chứa ký hiệu không thuộc Σ={sorted(aut.alphabet)}: {bad}")
 
-
 def accepts(aut: Automaton, w: str) -> bool:
-    """Nhanh, không in bước. Ký hiệu lạ => bị từ chối."""
     cur = aut.eps_closure({aut.start})
     for c in w:
         cur = aut.eps_closure(aut.move(cur, c))
@@ -28,9 +25,7 @@ def accepts(aut: Automaton, w: str) -> bool:
             return False
     return bool(cur & aut.accepting)
 
-
 def find_accepting_path(aut: Automaton, w: str):
-    """Một đường đi chấp nhận (BFS trên cặp (trạng thái, vị trí)) hoặc None."""
     start = (aut.start, 0)
     parent, queue = {start: None}, deque([start])
     while queue:
@@ -53,7 +48,6 @@ def find_accepting_path(aut: Automaton, w: str):
                     queue.append((r, i + 1))
     return None
 
-
 def simulate(aut: Automaton, w: str) -> SimResult:
     validate_input(aut, w)
     cur = aut.eps_closure({aut.start})
@@ -63,7 +57,6 @@ def simulate(aut: Automaton, w: str) -> SimResult:
         steps.append((i, w[:i], w[i:], sorted(cur, key=str)))
     accepted = bool(cur & aut.accepting)
     return SimResult(accepted, steps, find_accepting_path(aut, w) if accepted else None)
-
 
 def format_trace(res: SimResult, w: str) -> str:
     lines = [f"Chuỗi nhập: {w if w else EPS}  (độ dài {len(w)})"]
