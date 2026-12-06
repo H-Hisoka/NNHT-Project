@@ -2,6 +2,7 @@ from core.models import EPS, Automaton
 
 
 def reverse_automaton(a: Automaton) -> Automaton:
+    a.validate()
     new_start = "s_rev"
     while new_start in a.states:
         new_start += "'"

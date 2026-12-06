@@ -2,6 +2,14 @@ from __future__ import annotations
 from core.models import Grammar, Production
 
 def normalize_right_linear(g: Grammar) -> tuple[Grammar, list]:
+    """Đưa văn phạm tuyến tính phải về dạng A→aB, A→a hoặc A→ε."""
+    g.validate()
+    for production in g.productions:
+        if len(production.lhs) != 1 or production.lhs[0] not in g.variables:
+            raise ValueError(f"Không thể chuẩn hóa luật có vế trái không phải một biến: {production}")
+        if any(symbol in g.variables for symbol in production.rhs[:-1]):
+            raise ValueError(f"Văn phạm không tuyến tính phải tại luật: {production}")
+
     log, used, new_vars, out = [], set(g.variables), set(g.variables), []
 
     def fresh(base: str) -> str:
@@ -39,7 +47,14 @@ def normalize_right_linear(g: Grammar) -> tuple[Grammar, list]:
     return Grammar(new_vars, set(g.terminals), uniq, g.start), log
 
 
+
 def reverse_grammar(g: Grammar) -> Grammar:
+    g.validate()
+    for production in g.productions:
+        if len(production.lhs) != 1 or production.lhs[0] not in g.variables:
+            raise ValueError(f"Không thể đảo luật có vế trái không phải một biến: {production}")
+        if any(symbol in g.variables for symbol in production.rhs[1:]):
+            raise ValueError(f"Văn phạm không tuyến tính trái tại luật: {production}")
     prods = []
     for p in g.productions:
         rhs = p.rhs

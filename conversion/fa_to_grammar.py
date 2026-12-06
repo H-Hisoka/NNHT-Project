@@ -14,6 +14,7 @@ def _names(aut: Automaton) -> dict:
     return mp
 
 def fa_to_right_linear(aut: Automaton) -> Grammar:
+    aut.validate()
     mp = _names(aut)
     prods = []
     for (p, a), qs in aut.delta.items():
