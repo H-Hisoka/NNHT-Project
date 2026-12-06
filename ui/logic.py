@@ -1,12 +1,6 @@
-"""gui_logic.py - Phần xử lý (không dính Tkinter) cho giao diện: nhận đầu vào, trả về văn bản/dữ liệu.
-
-Tách riêng để kiểm thử được mà không cần màn hình.
-"""
 from __future__ import annotations
-
 import io
 from contextlib import redirect_stdout
-
 import verification.examples as ex
 from analysis.language_analysis import equivalent, is_empty_graph, is_empty_theorem, is_infinite_graph, is_infinite_theorem
 from verification.cross_checks import run_all
@@ -27,7 +21,6 @@ class Workspace:
         self.info = None
 
     def load(self, text: str) -> str:
-        """Đọc, phân loại, chuẩn hóa và chuyển Grammar thành NFA."""
         self.grammar, self.nfa, self.info = None, None, None
         g = parse_grammar(text)
         self.grammar = g
@@ -50,7 +43,6 @@ class Workspace:
 
 # ------------------------------------------------------------ mô phỏng từng bước
 class Stepper:
-    """Cấu hình và move: mỗi lần step() đọc một ký tự, tập trạng thái mới = ε-bao đóng của move."""
 
     def __init__(self, aut: Automaton, w: str):
         validate_input(aut, w)
@@ -84,7 +76,6 @@ class Stepper:
 
 # ------------------------------------------------------------ đối chứng
 def compare_rows(ws: Workspace, k: int):
-    """Mỗi dòng: (chuỗi, G sinh?, NFA nhận?, khớp?, dẫn xuất)."""
     derived = derive_all(ws.grammar, k)
     rows, mism = [], 0
     for w in sigma_star(ws.grammar.terminals, k):

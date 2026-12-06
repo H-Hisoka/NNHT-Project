@@ -1,11 +1,4 @@
-"""gui.py - Giao diện Tkinter cho đồ án Finite Automaton và Grammar.
-
-Chạy:  python main.py --gui   (hoặc  python -m ui)
-Phần xử lý nằm ở ui/logic.py, phần vẽ ở ui/draw.py.
-Linux: nếu báo thiếu tkinter, cài bằng  sudo apt install python3-tk
-"""
 from __future__ import annotations
-
 import tkinter as tk
 from tkinter import messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
@@ -72,7 +65,6 @@ class App(tk.Tk):
         self.on_load_example()
 
     def _setup_style(self):
-        """Thiết lập giao diện thống nhất, dễ đọc khi trình chiếu."""
         self.configure(background="#eef2f7")
         style = ttk.Style(self)
         try:
@@ -100,7 +92,6 @@ class App(tk.Tk):
     # ------------------------------------------------------------ tiện ích
     @staticmethod
     def _banner(parent, text):
-        """Mô tả ngắn: tab làm gì, cần dữ liệu nào và tạo ra kết quả gì."""
         panel = ttk.LabelFrame(parent, text="MỤC ĐÍCH • ĐẦU VÀO • KẾT QUẢ", padding=(12, 8))
         panel.pack(fill="x", pady=(0, 10))
         ttk.Label(
@@ -367,7 +358,6 @@ class App(tk.Tk):
 
     @staticmethod
     def _parse_manual_fa2(raw: str):
-        """Đọc FA2 từ Q, Sigma, Start, Final và danh sách chuyển trạng thái."""
         from core.models import Automaton, EPS
 
         fields = {}

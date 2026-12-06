@@ -1,22 +1,13 @@
-"""fa_draw.py - Vẽ sơ đồ trạng thái của automaton lên Tkinter Canvas (bước 7: in/vẽ NFA).
-
-Phần tính toán bố cục (compute_layout, edge_shapes) là hàm thuần túy, không cần Tkinter nên kiểm thử được.
-"""
 from __future__ import annotations
-
 import math
 from collections import deque
-
 from core.models import Automaton
-
 
 def node_radius(aut: Automaton) -> int:
     longest = max((len(s) for s in aut.states), default=1)
     return int(min(46, max(24, 4 + longest * 3.4)))
 
-
 def compute_layout(aut: Automaton, r: int | None = None, min_w: int = 560, min_h: int = 300):
-    """Bố cục theo tầng: tầng = khoảng cách BFS từ trạng thái đầu. Trả về (vị trí, (rộng, cao))."""
     r = r or node_radius(aut)
     adj = {s: set() for s in aut.states}
     for (p, _), qs in aut.delta.items():
@@ -45,14 +36,11 @@ def compute_layout(aut: Automaton, r: int | None = None, min_w: int = 560, min_h
             pos[s] = (margin + l * dx, height / 2 + (i - (len(states) - 1) / 2) * dy)
     return pos, (width, height)
 
-
 def _unit(dx: float, dy: float):
     d = math.hypot(dx, dy) or 1.0
     return dx / d, dy / d
 
-
 def edge_shapes(aut: Automaton, pos: dict, r: int) -> list:
-    """Mỗi cạnh (đã gộp các nhãn cùng (p,q)) -> dict(points, smooth, label, label_xy)."""
     labels = {}
     for p, a, q in aut.transitions():
         labels.setdefault((p, q), []).append(a)
@@ -79,13 +67,10 @@ def edge_shapes(aut: Automaton, pos: dict, r: int) -> list:
                                label_xy=((x1 + x2) / 2 + nx * 12, (y1 + y2) / 2 + ny * 12)))
     return shapes
 
-
 # --------------------------------------------------------------- widget
 def make_view_class():
-    """Tạo lớp AutomatonView (chỉ import tkinter khi thật sự cần, để phần logic chạy được không có Tk)."""
     import tkinter as tk
     from tkinter import ttk
-
     class AutomatonView(ttk.Frame):
         """Canvas có thanh cuộn; show(aut, highlight) vẽ lại sơ đồ."""
 

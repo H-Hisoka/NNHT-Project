@@ -1,6 +1,4 @@
-"""Điểm chạy chính cho đồ án Finite Automaton và Grammar."""
 from __future__ import annotations
-
 import argparse
 import sys
 
@@ -29,7 +27,6 @@ MENU = """
 10. Chạy demo tổng hợp
  0. Thoát
 """
-
 
 class Session:
     def __init__(self):
