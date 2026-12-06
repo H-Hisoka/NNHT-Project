@@ -1,11 +1,5 @@
-"""examples.py - Bộ ví dụ kiểm thử (bước 12).
-
-Nguồn ghi chú ở từng ví dụ: Chap2 (ví dụ 2.5), Chap4 (ví dụ, bài tập), hoặc TỰ THÊM.
-"""
 from __future__ import annotations
-
 from dataclasses import dataclass
-
 
 @dataclass
 class Example:

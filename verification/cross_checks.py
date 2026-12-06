@@ -1,12 +1,5 @@
-"""Bộ kiểm tra các chức năng còn được giữ lại trong đồ án.
-
-Các nhóm kiểm tra: A (Grammar/NFA), B (NFA/DFA), C (FA/Grammar),
-F (rỗng/vô hạn), G (tương đương), J (từ chối văn phạm không chính quy).
-"""
 from __future__ import annotations
-
 import sys
-
 import verification.examples as ex
 from analysis.language_analysis import equivalent, is_empty_graph, is_empty_theorem, is_infinite_graph, is_infinite_theorem
 from conversion.fa_to_grammar import fa_to_left_linear, fa_to_right_linear

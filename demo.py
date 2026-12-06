@@ -1,6 +1,4 @@
-"""Demo tổng hợp các chức năng chính còn được giữ lại."""
 from __future__ import annotations
-
 import verification.examples as ex
 from analysis.language_analysis import equivalent, is_empty_graph, is_empty_theorem, is_infinite_graph, is_infinite_theorem
 from verification.cross_checks import run_all
