@@ -38,7 +38,6 @@ class Grammar:
             groups[p.lhs].append(fmt_symbols(p.rhs))
         return "\n".join(f"{fmt_symbols(l)} → {' | '.join(groups[l])}" for l in order)
     def validate(self) -> None:
-        """Kiểm tra tính nhất quán của Q, Σ, q0, F và hàm chuyển δ."""
         if not self.states:
             raise ValueError("Automaton phải có ít nhất một trạng thái.")
         if EPS in self.alphabet:
