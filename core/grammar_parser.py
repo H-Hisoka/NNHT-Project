@@ -3,7 +3,7 @@ import re
 from core.models import Grammar, Production, fmt_symbols
 
 ARROW = re.compile(r"->|→")
-EPS_WORDS = {"ε", "λ", "eps", "epsilon", ""}
+EPS_WORDS = {"ε", "λ", "eps", "epsilon"}
 
 
 class GrammarError(Exception):
@@ -19,7 +19,10 @@ def _tokenize(text: str) -> list:
             j = text.find(">", i)
             if j == -1:
                 raise GrammarError(f"Thiếu dấu '>' trong {text!r}")
-            tokens.append((text[i + 1:j], True))
+            name = text[i + 1:j].strip()
+            if not name:
+                raise GrammarError("Tên ký hiệu trong <> không được để trống.")
+            tokens.append((name, True))
             i = j + 1
         else:
             tokens.append((c, c.isupper()))
@@ -43,7 +46,15 @@ def parse_grammar(text: str, start: str | None = None) -> Grammar:
             raise GrammarError(f"Dòng {no}: vế trái phải chứa ít nhất một biến")
         for alt in line[m.end():].split("|"):
             alt = alt.strip()
+            if not alt:
+                raise GrammarError(
+                    f"Dòng {no}: nhánh vế phải rỗng; hãy ghi ε nếu muốn biểu diễn chuỗi rỗng."
+                )
             rhs_tokens = [] if alt in EPS_WORDS else _tokenize(alt)
+            if any(symbol in {"ε", "λ"} for symbol, _ in rhs_tokens):
+                raise GrammarError(
+                    f"Dòng {no}: ε/λ phải đứng riêng một nhánh, không được ghép với ký hiệu khác."
+                )
             lhs = tuple(s for s, _ in lhs_tokens)
             rhs = tuple(s for s, _ in rhs_tokens)
             for s, is_var in lhs_tokens + rhs_tokens:
@@ -55,13 +66,20 @@ def parse_grammar(text: str, start: str | None = None) -> Grammar:
         raise GrammarError("Văn phạm rỗng")
     if start is None:
         start = "S" if "S" in variables else first_lhs
+    if start not in variables:
+        raise GrammarError(f"Biến bắt đầu '{start}' không xuất hiện trong tập biến V.")
     # loại luật trùng, giữ thứ tự
     seen, uniq = set(), []
     for p in prods:
         if p not in seen:
             seen.add(p)
             uniq.append(p)
-    return Grammar(variables, terminals, uniq, start)
+    grammar = Grammar(variables, terminals, uniq, start)
+    try:
+        grammar.validate()
+    except ValueError as err:
+        raise GrammarError(str(err)) from err
+    return grammar
 
 
 # ------------------------------------------------------------- phân loại
@@ -72,6 +90,7 @@ def _left_form(p: Production, variables) -> bool:
     return not any(s in variables for s in p.rhs[1:])
 
 def classify(g: Grammar) -> tuple[str, list]:
+    g.validate()
     reasons, right_bad, left_bad = [], [], []
     structural = False
     for p in g.productions:

@@ -81,11 +81,40 @@ class Automaton:
         return Automaton(set(self.states), set(self.alphabet),
                          {k: set(v) for k, v in self.delta.items()},
                          self.start, set(self.accepting))
+    def validate(self) -> None:
+            """Kiểm tra tính nhất quán của Q, Σ, q0, F và hàm chuyển δ."""
+            if not self.states:
+                raise ValueError("Automaton phải có ít nhất một trạng thái.")
+            if EPS in self.alphabet:
+                raise ValueError("ε là nhãn chuyển đặc biệt, không được nằm trong bảng chữ cái Σ.")
+            if self.start not in self.states:
+                raise ValueError(f"Trạng thái đầu '{self.start}' không thuộc Q.")
+            unknown_finals = self.accepting - self.states
+            if unknown_finals:
+                raise ValueError("Trạng thái kết thúc không thuộc Q: "
+                                 + ", ".join(sorted(unknown_finals, key=str)))
+            for (source, symbol), targets in self.delta.items():
+                if source not in self.states:
+                    raise ValueError(f"Trạng thái nguồn '{source}' không thuộc Q.")
+                if symbol != EPS and symbol not in self.alphabet:
+                    raise ValueError(f"Ký hiệu '{symbol}' trong δ không thuộc Σ.")
+                if not targets:
+                    raise ValueError(f"δ({source}, {symbol}) không được là tập rỗng.")
+                unknown_targets = set(targets) - self.states
+                if unknown_targets:
+                    raise ValueError("Trạng thái đích không thuộc Q: "
+                                     + ", ".join(sorted(unknown_targets, key=str)))
+    
 
     # ---- hàm chuyển
     def step(self, q: str, a: str):
-        t = self.delta.get((q, a))
-        return next(iter(t)) if t else None
+            """Hàm chuyển DFA. Với NFA nhiều đích, phải dùng move()."""
+            targets = self.delta.get((q, a), set())
+            if len(targets) > 1:
+                raise ValueError(
+                    f"δ({q}, {a}) có nhiều trạng thái đích; đây là NFA, hãy dùng move()."
+                )
+            return next(iter(targets)) if targets else None
 
     def move(self, S, a: str) -> set:
         out = set()

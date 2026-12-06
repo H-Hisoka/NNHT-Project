@@ -10,11 +10,15 @@ class SimResult:
     path: list | None    # một đường đi chấp nhận: [(p, nhãn, q), ...]
 
 def validate_input(aut: Automaton, w: str) -> None:
+    aut.validate()
+    if not isinstance(w, str):
+        raise TypeError("Chuỗi đầu vào phải có kiểu str.")
     bad = sorted({c for c in w if c not in aut.alphabet})
     if bad:
         raise ValueError(f"Chuỗi chứa ký hiệu không thuộc Σ={sorted(aut.alphabet)}: {bad}")
 
 def accepts(aut: Automaton, w: str) -> bool:
+    validate_input(aut, w)
     cur = aut.eps_closure({aut.start})
     for c in w:
         cur = aut.eps_closure(aut.move(cur, c))
@@ -23,6 +27,7 @@ def accepts(aut: Automaton, w: str) -> bool:
     return bool(cur & aut.accepting)
 
 def find_accepting_path(aut: Automaton, w: str):
+    validate_input(aut, w)
     start = (aut.start, 0)
     parent, queue = {start: None}, deque([start])
     while queue:

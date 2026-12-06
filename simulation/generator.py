@@ -4,6 +4,9 @@ from itertools import product
 from core.models import Grammar, fmt_symbols
 
 def derive_all(g: Grammar, max_len: int) -> dict:
+    g.validate()
+    if not isinstance(max_len, int) or isinstance(max_len, bool) or max_len < 0:
+        raise ValueError("max_len phải là số nguyên không âm.")
     start = (g.start,)
     parent, queue, found = {start: None}, deque([start]), {}
     cap = max_len + len(g.variables) + 3
@@ -37,6 +40,8 @@ def language_up_to(g: Grammar, max_len: int) -> list:
 
 
 def sigma_star(alphabet, max_len: int):
+    if not isinstance(max_len, int) or isinstance(max_len, bool) or max_len < 0:
+        raise ValueError("max_len phải là số nguyên không âm.")
     syms = sorted(alphabet)
     for n in range(max_len + 1):
         for tup in product(syms, repeat=n):

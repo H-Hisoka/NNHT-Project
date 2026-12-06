@@ -18,6 +18,20 @@ class ConversionInfo:
 
 
 def right_linear_to_nfa(g: Grammar) -> tuple[Automaton, list]:
+    g.validate()
+    for production in g.productions:
+        if len(production.lhs) != 1 or production.lhs[0] not in g.variables:
+            raise ValueError(f"Luật không có vế trái một biến: {production}")
+        rhs = production.rhs
+        valid = (
+            not rhs
+            or (len(rhs) == 1 and (rhs[0] in g.variables or rhs[0] in g.terminals))
+            or (len(rhs) == 2 and rhs[0] in g.terminals and rhs[1] in g.variables)
+        )
+        if not valid:
+            raise ValueError(
+                f"Luật '{production}' chưa ở dạng chuẩn A→aB, A→a, A→B hoặc A→ε."
+            )
     log = []
     needs_final = any(len(p.rhs) == 1 and p.rhs[0] not in g.variables for p in g.productions)
     final = None
@@ -49,6 +63,7 @@ def right_linear_to_nfa(g: Grammar) -> tuple[Automaton, list]:
     return nfa, log
 
 def grammar_to_nfa(g: Grammar) -> tuple[Automaton, ConversionInfo]:
+    g.validate()
     kind, reasons = classify(g)
     if kind == "not-regular":
         raise NotRegularGrammar(reasons)
