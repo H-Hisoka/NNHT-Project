@@ -37,7 +37,29 @@ class Grammar:
                 order.append(p.lhs)
             groups[p.lhs].append(fmt_symbols(p.rhs))
         return "\n".join(f"{fmt_symbols(l)} → {' | '.join(groups[l])}" for l in order)
-
+    def validate(self) -> None:
+        """Kiểm tra tính nhất quán của Q, Σ, q0, F và hàm chuyển δ."""
+        if not self.states:
+            raise ValueError("Automaton phải có ít nhất một trạng thái.")
+        if EPS in self.alphabet:
+            raise ValueError("ε là nhãn chuyển đặc biệt, không được nằm trong bảng chữ cái Σ.")
+        if self.start not in self.states:
+            raise ValueError(f"Trạng thái đầu '{self.start}' không thuộc Q.")
+        unknown_finals = self.accepting - self.states
+        if unknown_finals:
+            raise ValueError("Trạng thái kết thúc không thuộc Q: "
+                             + ", ".join(sorted(unknown_finals, key=str)))
+        for (source, symbol), targets in self.delta.items():
+            if source not in self.states:
+                raise ValueError(f"Trạng thái nguồn '{source}' không thuộc Q.")
+            if symbol != EPS and symbol not in self.alphabet:
+                raise ValueError(f"Ký hiệu '{symbol}' trong δ không thuộc Σ.")
+            if not targets:
+                raise ValueError(f"δ({source}, {symbol}) không được là tập rỗng.")
+            unknown_targets = set(targets) - self.states
+            if unknown_targets:
+                raise ValueError("Trạng thái đích không thuộc Q: "
+                                 + ", ".join(sorted(unknown_targets, key=str)))
 
 # -------------------------------------------------------------- Automaton
 @dataclass
