@@ -30,35 +30,17 @@ Dự án xây dựng phần mềm hỗ trợ xử lý văn phạm chính quy và
 ### Bước 1: Clone repository
 
 ```bash
-git clone <REPOSITORY_URL>
-cd <PROJECT_FOLDER>
+git clone https://github.com/H-Hisoka/NNHT-Project.git
+cd NNHT-Project
 ```
 
-### Bước 2: Tạo môi trường ảo
-
-```bash
-python -m venv venv
-```
-
-Kích hoạt môi trường ảo:
-
-**Windows:**
-```bash
-venv\Scripts\activate
-```
-
-**Linux / macOS:**
-```bash
-source venv/bin/activate
-```
-
-### Bước 3: Cài đặt thư viện
+### Bước 2: Cài đặt thư viện
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Bước 4: Khởi chạy chương trình
+### Bước 3: Khởi chạy chương trình
 
 ```bash
 python main.py
